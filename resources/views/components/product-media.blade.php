@@ -2,12 +2,16 @@
 
 @php
     $sourcePath = $src ? (parse_url($src, PHP_URL_PATH) ?: $src) : '';
-    $isPlaceholder = ! $src || str_ends_with(strtolower($sourcePath), '.svg');
+    $isIllustration = str_ends_with(strtolower($sourcePath), '.svg');
+    $isPlaceholder = ! $src;
 @endphp
 
 <div {{ $attributes->class(['relative h-full w-full overflow-hidden']) }} data-image-frame>
-    @if(! $isPlaceholder)
-        <img data-main-image src="{{ $src }}" alt="{{ $label }}" class="w-full h-full object-cover">
+    @if($src)
+        <img data-main-image src="{{ $src }}" alt="{{ $isIllustration ? 'Sample textile illustration of ' : '' }}{{ $label }}" class="w-full h-full object-cover">
+        <span data-illustration-label @class(['absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink shadow-sm', 'hidden' => ! $isIllustration])>
+            Sample illustration
+        </span>
     @endif
 
     <div

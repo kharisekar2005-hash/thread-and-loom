@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const imageFrame = detailRoot.querySelector('[data-image-frame]');
         const imagePlaceholder = detailRoot.querySelector('[data-photo-placeholder]');
         const placeholderLabel = detailRoot.querySelector('[data-photo-placeholder-label]');
+        const illustrationLabel = detailRoot.querySelector('[data-illustration-label]');
         const thumbs = detailRoot.querySelectorAll('[data-gallery-thumb]');
         const swatches = detailRoot.querySelectorAll('[data-variant-swatch]');
         const variantInput = detailRoot.querySelector('[data-variant-input]');
@@ -71,30 +72,21 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!src) return;
 
             const sourcePath = new URL(src, window.location.origin).pathname.toLowerCase();
-            const isPlaceholder = sourcePath.endsWith('.svg');
+            const isIllustration = sourcePath.endsWith('.svg');
 
-            if (isPlaceholder) {
-                mainImg?.remove();
-                mainImg = null;
-                imagePlaceholder?.classList.remove('hidden');
-                if (placeholderLabel && alt) placeholderLabel.textContent = alt;
-                if (imagePlaceholder && alt) {
-                    imagePlaceholder.setAttribute('aria-label', `Genuine product photo coming soon: ${alt}`);
-                }
-            } else {
-                if (!mainImg && imageFrame) {
-                    mainImg = document.createElement('img');
-                    mainImg.dataset.mainImage = '';
-                    mainImg.className = 'w-full h-full object-cover';
-                    imageFrame.appendChild(mainImg);
-                }
-                if (!mainImg) return;
-
-                mainImg.src = src;
-                if (alt) mainImg.alt = alt;
-                mainImg.classList.remove('hidden');
-                imagePlaceholder?.classList.add('hidden');
+            if (!mainImg && imageFrame) {
+                mainImg = document.createElement('img');
+                mainImg.dataset.mainImage = '';
+                mainImg.className = 'w-full h-full object-cover';
+                imageFrame.appendChild(mainImg);
             }
+            if (!mainImg) return;
+
+            mainImg.src = src;
+            if (alt) mainImg.alt = `${isIllustration ? 'Sample textile illustration of ' : ''}${alt}`;
+            mainImg.classList.remove('hidden');
+            imagePlaceholder?.classList.add('hidden');
+            illustrationLabel?.classList.toggle('hidden', !isIllustration);
 
             thumbs.forEach((thumb) => {
                 const isActive = thumb.dataset.imageSrc === src;
